@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI Academy — Від нуля до MCP та Агентів</title>
+  <meta name="theme-color" content="#58cc02" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #f7f7f7;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --green: #58cc02;
+      --green-dark: #46a302;
+      --blue: #1cb0f6;
+      --blue-dark: #1899d6;
+      --purple: #ce82ff;
+      --orange: #ff9600;
+      --red: #ff4b4b;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--card); border-bottom: 2px solid var(--border);
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { font-weight: 800; font-size: 18px; color: var(--green-dark); }
+    .stats { display: flex; gap: 12px; font-weight: 700; font-size: 14px; }
+    .stat-xp { color: var(--orange); }
+    .stat-done { color: var(--blue-dark); }
+    main { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .module-card {
+      background: var(--card); border: 2px solid var(--border); border-radius: 16px;
+      margin-bottom: 16px; overflow: hidden;
+    }
+    .module-header {
+      padding: 14px 16px; color: #fff; font-weight: 800; font-size: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .m1 { background: #58cc02; }
+    .m2 { background: #1cb0f6; }
+    .m3 { background: #ce82ff; }
+    .m4 { background: #ff9600; }
+    .m5 { background: #ff4b4b; }
+    .lessons-list { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .lesson-btn {
+      width: 100%; text-align: left; background: #fff; border: 2px solid var(--border);
+      border-bottom-width: 4px; border-radius: 14px; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .lesson-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .lesson-btn.done { border-color: var(--green); background: #f0fdf4; }
+    .lesson-title { font-weight: 700; font-size: 15px; }
+    .lesson-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      font-size: 12px; font-weight: 800; padding: 4px 8px; border-radius: 99px;
+      background: var(--border); color: var(--text);
+    }
+    .done .badge { background: var(--green); color: #fff; }
+    /* Modal / Lesson View */
+    .view { display: none; }
+    .view.active { display: block; }
+    .panel {
+      background: var(--card); border: 2px solid var(--border); border-radius: 16px;
+      padding: 18px; margin-bottom: 14px;
+    }
+    .back-btn {
+      background: transparent; border: none; color: var(--blue-dark);
+      font-weight: 800; font-size: 14px; cursor: pointer; padding: 0 0 12px 0;
+    }
+    .term-chip {
+      display: inline-block; background: #eef2ff; color: #3730a3;
+      padding: 3px 8px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      margin: 2px 4px 2px 0;
+    }
+    pre {
+      background: #111827; color: #f9fafb; padding: 12px; border-radius: 10px;
+      overflow-x: auto; font-size: 13px; line-height: 1.4;
+    }
+    .btn {
+      width: 100%; border: none; border-radius: 14px; padding: 14px;
+      font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 8px;
+      border-bottom: 4px solid rgba(0,0,0,0.2);
+    }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-gray { background: #e5e7eb; color: var(--text); }
+    .quiz-opt {
+      width: 100%; text-align: left; padding: 12px 14px; margin-top: 8px;
+      border-radius: 12px; border: 2px solid var(--border); background: #fff;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .quiz-opt.correct { border-color: var(--green); background: #dcfce7; color: #166534; }
+    .quiz-opt.wrong { border-color: var(--red); background: #fee2e2; color: #991b1b; }
+    .feedback { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+    .feedback.ok { background: #dcfce7; color: #166534; }
+    .feedback.err { background: #fee2e2; color: #991b1b; }
+    .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🦉 AI Academy</div>
+  <div class="stats">
+    <span class="stat-xp">⚡ <span id="xp">0</span> XP</span>
+    <span class="stat-done">✅ <span id="doneCount">0</span>/<span id="totalCount">0</span></span>
+  </div>
+</header>
+
+<main>
+  <!-- Home View -->
+  <div id="homeView" class="view active"></div>
+
+  <!-- Lesson View -->
+  <div id="lessonView" class="view">
+    <button class="back-btn" onclick="goHome()">← Назад до модулів</button>
+    <div id="lessonContent"></div>
+  </div>
+</main>
+
+<script>
+const MODULES = [
+  {
+    id: 'm1', title: 'Модуль 1. База ШІ з нуля (AI Basics)', cls: 'm1',
+    lessons: [
+      {
+        id: 'l1_1', title: 'Як працює LLM, токени та контекст',
+        sub: 'Tokenization • Context Window • Temperature',
+        terms: ['LLM (Large Language Model)', 'Token', 'Context Window', 'Temperature', 'Hallucination'],
+        theory: 'Велика мовна модель (LLM) не «думає» як людина — вона передбачає наступний токен (шматочок слова). Чим більше контекстне вікно (Context Window), тим більший документ або чат модель пам’ятає одночасно. Temperature регулює креативність: 0.0–0.2 для точного коду й фактів, 0.7–1.0 для ідей.',
+        did: 'Ти зрозумів, чому ШІ інколи «галюцинує» (випадково вигадує факти) і як керувати точністю відповіді через контекст і формулювання.',
+        template: 'Роль: Експерт з [тема].\nКонтекст: [встав дані].\nОбмеження: Не вигадуй фактів. Якщо даних недостатньо — напиши "Потрібно уточнити".',
+        quiz: [
+          { q: 'Що таке Token у LLM?', opts: ['Одиниця криптовалюти', 'Шматочок тексту (слово або частина слова)', 'Налаштування кольору інтерфейсу'], a: 1, exp: 'LLM розбиває текст на токени. Це впливає на ліміт пам’яті та вартість запиту.' },
+          { q: 'Який параметр відповідає за те, скільки тексту модель тримає в пам’яті за раз?', opts: ['Context Window', 'System Font', 'Latency'], a: 0, exp: 'Context Window визначає максимальний обсяг токенів (вхід + вихід) в одному діалозі.' }
+        ]
+      },
+      {
+        id: 'l1_2', title: 'Основи промпт-інжинірингу',
+        sub: 'System Prompt • Few-shot • Chain-of-Thought',
+        terms: ['Prompt Engineering', 'System Prompt', 'Few-shot', 'Zero-shot', 'Chain-of-Thought (CoT)'],
+        theory: 'Щоб отримати професійну відповідь, не пиши «допоможи з текстом». Використовуй структуру: Роль + Задача + Контекст + Формат + Приклади (Few-shot). Для складних задач додавай Chain-of-Thought: «Думай крок за кроком перед остаточною відповіддю».',
+        did: 'Ти опанував формулу сильного промпту, яка зменшує кількість переробок у 3–5 разів.',
+        template: 'Ти — [роль]. Виконай [задача] для [аудиторія].\nОсь 2 приклади хорошого результату (Few-shot): ...\nФормат виводу: таблиця Markdown.\nПоясни логіку крок за кроком.',
+        quiz: [
+          { q: 'Що означає техніка Few-shot prompting?', opts: ['Дати моделі 1–3 приклади бажаної відповіді', 'Запитати 10 разів поспіль', 'Зменшити довжину тексту до 5 слів'], a: 0, exp: 'Приклади показують моделі точний стиль, формат і тон, які ти очікуєш.' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'm2', title: 'Модуль 2. Головні асистенти (ChatGPT, Gemini, Claude)', cls: 'm2',
+    lessons: [
+      {
+        id: 'l2_1', title: 'ChatGPT, Gemini та Claude: у чому різниця?',
+        sub: 'Custom GPTs • Gems • Projects • Artifacts',
+        terms: ['Custom GPTs', 'Gemini Gems', 'Claude Projects', 'Artifacts', 'Canvas'],
+        theory: 'Кожна платформа має сильні сторони та власні «робочі простори»:\n• ChatGPT: Custom GPTs (власні міні-боти), Canvas для спільного редагування, голосовий режим.\n• Gemini: Gems (постійні інструкції), глибока інтеграція з Google Workspace та величезний контекст.\n• Claude: Projects (база знань із файлів + інструкції) та Artifacts (інтерактивний код/UI поруч із чатом).',
+        did: 'Ти знаєш, яку модель обрати під конкретну задачу і як зберігати постійний контекст без копіпасту.',
+        template: '[Інструкція для Project / Gem / Custom GPT]\nТи мій постійний асистент. Завжди використовуй завантажені файли як джерело правди. Відповідай стисло й українською зі спецтермінами англійською.',
+        quiz: [
+          { q: 'Як називається функція Claude для збереження файлів та постійних інструкцій в одному просторі?', opts: ['Artifacts', 'Projects', 'Gems'], a: 1, exp: 'Projects зберігають базу знань і System Prompt, а Artifacts відображають код/UI окремо від чату.' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'm3', title: 'Модуль 3. Claude Code та CLI-розробка', cls: 'm3',
+    lessons: [
+      {
+        id: 'l3_1', title: 'Робота з Claude Code у терміналі',
+        sub: 'CLI Agent • CLAUDE.md • Git Workflow',
+        terms: ['Claude Code', 'CLI (Command Line Interface)', 'CLAUDE.md', 'Slash Commands', 'Diff'],
+        theory: 'Claude Code — це агент, який працює прямо в твоєму терміналі: він читає файли проєкту, редагує код, запускає тести й робить Git-коміти. Головний файл для нього — CLAUDE.md у корені проєкту: там описують правила, команди збірки та стиль коду.',
+        did: 'Ти зрозумів, чим агент у терміналі відрізняється від звичайного чату і навіщо потрібен CLAUDE.md.',
+        template: '# CLAUDE.md\n## Build commands\n- Build: npm run build\n- Test: npm test\n## Rules\n- Keep components modular.\n- Ask before deleting files.',
+        quiz: [
+          { q: 'Який файл у корені проєкту задає постійні правила для Claude Code?', opts: ['README.txt', 'CLAUDE.md', 'CONFIG.ini'], a: 1, exp: 'CLAUDE.md автоматично читається Claude Code при старті сесії.' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'm4', title: 'Модуль 4. Плагіни, Розширення та MCP', cls: 'm4',
+    lessons: [
+      {
+        id: 'l4_1', title: 'MCP (Model Context Protocol): USB-C для ШІ',
+        sub: 'MCP Client • MCP Server • Tools • Resources',
+        terms: ['MCP', 'MCP Server', 'MCP Client', 'Tools', 'Resources', 'stdio / SSE'],
+        theory: 'MCP (Model Context Protocol) — це відкритий стандарт, який дозволяє ШІ-асистенту підключатися до будь-яких зовнішніх систем (файли, GitHub, бази даних, браузер, Notion) єдиним способом. MCP Client — це сам додаток (наприклад, Claude Desktop або Claude Code), а MCP Server — адаптер до конкретного сервісу.',
+        did: 'Ти розібрався, як підключати зовнішні інструменти й бази даних до ШІ без написання милиць під кожну модель.',
+        template: '{\n  "mcpServers": {\n    "filesystem": {\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/folder"]\n    }\n  }\n}',
+        quiz: [
+          { q: 'Що таке MCP Server?', opts: ['Новий браузер', 'Адаптер, який надає ШІ доступ до інструментів/даних за стандартом MCP', 'Заміна інтернету'], a: 1, exp: 'MCP Server експонує Tools та Resources, щоб будь-який MCP Client міг з ними працювати.' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'm5', title: 'Модуль 5. ШІ-автоматизація та Агенти', cls: 'm5',
+    lessons: [
+      {
+        id: 'l5_1', title: 'Агенти, Tool Use та автоматизація',
+        sub: 'AI Agent • Function Calling • n8n / Make / Workflows',
+        terms: ['AI Agent', 'Function Calling', 'Tool Use', 'Orchestrator', 'Webhook'],
+        theory: 'Звичайний чат лише відповідає текстом. Агент (AI Agent) має цикл: Спостереження → План → Виклик інструменту (Tool Use / Function Calling) → Перевірка результату. Поєднавши LLM із тригерами (Webhook) у платформах типу n8n чи Make, ти отримуєш автономний процес, який працює замість тебе 24/7.',
+        did: 'Ти знаєш архітектуру ШІ-агента та як поєднувати моделі з автоматизацією.',
+        template: 'Workflow: Webhook (нова заявка) -> LLM (класифікація + чернетка відповіді) -> Перевірка людиною (Human-in-the-loop) -> Відправка.',
+        quiz: [
+          { q: 'Що відрізняє AI Agent від простого чат-бота?', opts: ['Більший шрифт', 'Здатність планувати та викликати інструменти (Tool Use) для досягнення мети', 'Наявність темної теми'], a: 1, exp: 'Агент сам вирішує, який інструмент викликати, і перевіряє результат.' }
+        ]
+      }
+    ]
+  }
+];
+
+const STATE_KEY = 'ai_academy_progress_v1';
+let state = {xp:0,done:[]};
+try { state = JSON.parse(localStorage.getItem(STATE_KEY) || '{"xp":0,"done":[]}'); } catch(e) {}
+let currentLesson = null;
+
+function saveState() {
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch(e) {}
+  document.getElementById('xp').textContent = state.xp;
+  document.getElementById('doneCount').textContent = state.done.length;
+}
+
+function goHome() {
+  document.getElementById('lessonView').classList.remove('active');
+  document.getElementById('homeView').classList.add('active');
+  renderHome();
+}
+
+function renderHome() {
+  const total = MODULES.reduce((s, m) => s + m.lessons.length, 0);
+  document.getElementById('totalCount').textContent = total;
+  saveState();
+  const root = document.getElementById('homeView');
+  root.innerHTML = MODULES.map(m => `
+    <div class="module-card">
+      <div class="module-header ${m.cls}">
+        <span>${m.title}</span>
+      </div>
+      <div class="lessons-list">
+        ${m.lessons.map(l => {
+          const isDone = state.done.includes(l.id);
+          return `
+            <button class="lesson-btn ${isDone ? 'done' : ''}" onclick="openLesson('${l.id}')">
+              <div>
+                <div class="lesson-title">${l.title}</div>
+                <div class="lesson-sub">${l.sub}</div>
+              </div>
+              <span class="badge">${isDone ? 'Пройдено ✓' : 'Старт'}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function findLesson(id) {
+  for (const m of MODULES) {
+    const l = m.lessons.find(x => x.id === id);
+    if (l) return l;
+  }
+  return null;
+}
+
+function openLesson(id) {
+  currentLesson = findLesson(id);
+  document.getElementById('homeView').classList.remove('active');
+  document.getElementById('lessonView').classList.add('active');
+  renderTheory();
+}
+
+function renderTheory() {
+  const l = currentLesson;
+  document.getElementById('lessonContent').innerHTML = `
+    <div class="panel">
+      <h2 style="margin-top:0">${l.title}</h2>
+      <div>${l.terms.map(t => `<span class="term-chip">${t}</span>`).join('')}</div>
+      <p style="line-height:1.6; white-space:pre-line">${l.theory}</p>
+      <div class="feedback ok"><strong>Що ти засвоїш:</strong> ${l.did}</div>
+      <button class="btn btn-green" onclick="renderQuiz(0)">Перейти до тесту →</button>
+      <button class="btn btn-gray" onclick="renderTemplate()">Показати шаблон / конфіг</button>
+    </div>
+  `;
+}
+
+function copyTpl() {
+  const t = document.getElementById('tplText').textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
+    .then(() => alert('Скопійовано!'), () => alert('Не вдалося скопіювати. Виділіть текст вручну.'));
+}
+
+function renderTemplate() {
+  const l = currentLesson;
+  document.getElementById('lessonContent').innerHTML = `
+    <div class="panel">
+      <h3 style="margin-top:0">Практичний шаблон: ${l.title}</h3>
+      <pre id="tplText">${l.template}</pre>
+      <button class="btn btn-blue" onclick="copyTpl()">Скопіювати шаблон</button>
+      <button class="btn btn-green" onclick="renderQuiz(0)">Пройти тест</button>
+      <button class="btn btn-gray" onclick="renderTheory()">← Повернутися до теорії</button>
+    </div>
+  `;
+}
+
+function renderQuiz(idx) {
+  const l = currentLesson;
+  const q = l.quiz[idx];
+  if (!q) {
+    if (!state.done.includes(l.id)) {
+      state.done.push(l.id);
+      state.xp += 25;
+      saveState();
+    }
+    document.getElementById('lessonContent').innerHTML = `
+      <div class="panel" style="text-align:center">
+        <h2>🎉 Урок завершено! (+25 XP)</h2>
+        <p>${l.did}</p>
+        <p style="color:var(--muted)">Обери, що робити далі:</p>
+        <div class="choice-grid">
+          <button class="btn btn-blue" onclick="renderQuiz(0)">🔄 Перевірити ще раз</button>
+          <button class="btn btn-gray" onclick="renderTemplate()">📋 Шаблон</button>
+          <button class="btn btn-gray" onclick="renderTheory()">📖 Повторити теорію</button>
+          <button class="btn btn-green" onclick="goHome()">📚 До модулів</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+  document.getElementById('lessonContent').innerHTML = `
+    <div class="panel">
+      <div style="font-size:12px; color:var(--muted); font-weight:700">Питання ${idx + 1} з ${l.quiz.length}</div>
+      <h3 style="margin-top:6px">${q.q}</h3>
+      <div id="opts">
+        ${q.opts.map((o, i) => `<button class="quiz-opt" onclick="checkAns(${idx}, ${i}, this)">${o}</button>`).join('')}
+      </div>
+      <div id="fb"></div>
+    </div>
+  `;
+}
+
+function checkAns(qIdx, choice, el) {
+  const q = currentLesson.quiz[qIdx];
+  const buttons = document.querySelectorAll('.quiz-opt');
+  buttons.forEach(b => b.disabled = true);
+  const ok = choice === q.a;
+  el.classList.add(ok ? 'correct' : 'wrong');
+  if (!ok) buttons[q.a].classList.add('correct');
+  document.getElementById('fb').innerHTML = `
+    <div class="feedback ${ok ? 'ok' : 'err'}">
+      <strong>${ok ? 'Правильно!' : 'Майже!'}</strong> ${q.exp}
+    </div>
+    <button class="btn btn-green" onclick="renderQuiz(${qIdx + 1})">Далі →</button>
+  `;
+}
+
+renderHome();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
